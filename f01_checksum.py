@@ -8,22 +8,22 @@ ASCII values, position counted from 1. No dependencies.
 
 
 def checksum(chars):
-    s = 0
-    for i, ch in enumerate(chars, 1):
-        s = (s + (ord(ch) ^ i)) ^ i
-        if s > 990:
-            s -= 990
-    return s
+    total = 0
+    for position, char in enumerate(chars, 1):
+        total = (total + (ord(char) ^ position)) ^ position
+        if total > 990:
+            total -= 990
+    return total
 
 
-def block_ok(b):
+def block_ok(block):
     """25-character block: type, checksum 1, index (3, space padded), payload (15), checksum 2 (3, space padded)."""
-    return checksum(b[7:22]) == int(b[1:4]) and checksum(b[:22]) == int(b[22:25])
+    return checksum(block[7:22]) == int(block[1:4]) and checksum(block[:22]) == int(block[22:25])
 
 
-def header_ok(b):
+def header_ok(block):
     """29-character header block: "(", checksum, payload (25)."""
-    return checksum(b[4:29]) == int(b[1:4])
+    return checksum(block[4:29]) == int(block[1:4])
 
 
 if __name__ == "__main__":

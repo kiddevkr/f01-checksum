@@ -7,29 +7,30 @@ public class F01Checksum {
 
 	/** ASCII values, position counted from 1. */
 	public static int checksum(String chars) {
-		int s = 0;
-		for (int i = 1; i <= chars.length(); i++) {
-			s = (s + (chars.charAt(i - 1) ^ i)) ^ i;
-			if (s > 990) s -= 990;
+		int total = 0;
+		for (int position = 1; position <= chars.length(); position++) {
+			char current = chars.charAt(position - 1);
+			total = (total + (current ^ position)) ^ position;
+			if (total > 990) total -= 990;
 		}
-		return s;
+		return total;
 	}
 
 	/** 25-character block: type, checksum 1, index (3, space padded), payload (15), checksum 2 (3, space padded). */
-	public static boolean blockOk(String b) {
-		return b.length() == 25
-			&& matches(b.substring(1, 4), checksum(b.substring(7, 22)))
-			&& matches(b.substring(22, 25), checksum(b.substring(0, 22)));
+	public static boolean blockOk(String block) {
+		return block.length() == 25
+			&& matches(block.substring(1, 4), checksum(block.substring(7, 22)))
+			&& matches(block.substring(22, 25), checksum(block.substring(0, 22)));
 	}
 
 	/** 29-character header block: "(", checksum, payload (25). */
-	public static boolean headerOk(String b) {
-		return b.length() == 29 && matches(b.substring(1, 4), checksum(b.substring(4, 29)));
+	public static boolean headerOk(String block) {
+		return block.length() == 29 && matches(block.substring(1, 4), checksum(block.substring(4, 29)));
 	}
 
-	private static boolean matches(String field, int want) {
+	private static boolean matches(String field, int expected) {
 		try {
-			return Integer.parseInt(field.trim()) == want;
+			return Integer.parseInt(field.trim()) == expected;
 		} catch (NumberFormatException e) {
 			return false;
 		}

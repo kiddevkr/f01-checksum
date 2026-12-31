@@ -21,11 +21,11 @@ F01 is a digital shortwave mode for encrypted messages (FSK, 200 baud, 500 Hz sh
 Both are the same function:
 
 ```python
-s = 0
-for i, ch in enumerate(chars, 1):      # ASCII values, position counted from 1
-    s = (s + (ord(ch) ^ i)) ^ i
-    if s > 990:
-        s -= 990
+total = 0
+for position, char in enumerate(chars, 1):   # position counts from 1
+    total = (total + (ord(char) ^ position)) ^ position
+    if total > 990:
+        total -= 990
 ```
 
 | Checksum | Runs over |
